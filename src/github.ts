@@ -117,7 +117,7 @@ export class GitHubMcpClient {
     } else if ("type" in data) {
       entries.push({
         path: data.path,
-        type: data.type === "dir" ? "dir" : "file",
+        type: (data as any).type === "dir" ? "dir" : "file",
         size_bytes: "size" in data ? (data as any).size : undefined,
         sha: data.sha,
       });
