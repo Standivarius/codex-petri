@@ -16,5 +16,8 @@ jobs:
           node-version: 20
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - name: Build
+        run: pnpm build
+        env:
+          NODE_OPTIONS: --max_old_space_size=8192
       - run: pnpm test --if-present
