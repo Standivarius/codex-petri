@@ -25,26 +25,28 @@ interface McpRequest {
 const respond = (reply: any, payload: unknown, request?: any) => {
   const acceptHeader = (request?.headers?.accept as string | undefined)?.toLowerCase() ?? "";
   const wantsJson = acceptHeader.includes("application/json");
+
   if (wantsJson) {
     reply.header("Content-Type", "application/json");
     reply.send(payload);
     return;
   }
+
   reply.header("Content-Type", "application/x-ndjson");
   reply.raw.write(`${JSON.stringify(payload)}\n`);
   reply.raw.end();
 };
 
 async function handleListTools(request: any, reply: any) {
-  const response = {
-    jsonrpc: "2.0",
-    id: request.body?.id ?? null,
-    result: {
-      tools: toolDefinitions,
+  respond(
+    reply,
+    {
+      jsonrpc: "2.0",
+      id: request.body?.id ?? null,
+      result: { tools: toolDefinitions },
     },
-  };
-
-  respond(reply, response, request);
+    request
+  );
 }
 
 async function handleCallTool(request: any, reply: any) {
@@ -77,24 +79,18 @@ async function handleCallTool(request: any, reply: any) {
     repoContext = parsed ? `${parsed.owner}/${parsed.repo}` : repoContext;
   } catch (error: any) {
     logger.warn(
-      {
-        requestId,
-        tool: toolName,
-        repo: repoContext,
-        error: error?.message,
-      },
+      { requestId, tool: toolName, repo: repoContext, error: error?.message },
       "Validation failed"
     );
-  respond(
-  reply,
-  {
-    jsonrpc: "2.0",
-    id: body.id ?? null,
-    error: { code: -32601, message: `Method ${String(body.method)} not supported` },
-  },
-  request
-);
-
+    respond(
+      reply,
+      {
+        jsonrpc: "2.0",
+        id: body.id ?? null,
+        error: { code: -32602, message: `Invalid parameters: ${error.message}` },
+      },
+      request
+    );
     return;
   }
 
@@ -113,12 +109,7 @@ async function handleCallTool(request: any, reply: any) {
       case "github_read_file": {
         assertRepoAllowed(parsed.owner, parsed.repo, config.allowedRepos);
         const path = ensureFilePath(parsed.path);
-        result = await github.readFile({
-          owner: parsed.owner,
-          repo: parsed.repo,
-          path,
-          ref: parsed.ref,
-        });
+        result = await github.readFile({ owner: parsed.owner, repo: parsed.repo, path, ref: parsed.ref });
         logPayload.ref = parsed.ref;
         logPayload.path = path;
         break;
@@ -127,12 +118,7 @@ async function handleCallTool(request: any, reply: any) {
       case "github_list_dir": {
         assertRepoAllowed(parsed.owner, parsed.repo, config.allowedRepos);
         const path = ensureDirectoryPath(parsed.path);
-        const entries = await github.listDirectory({
-          owner: parsed.owner,
-          repo: parsed.repo,
-          path,
-          ref: parsed.ref,
-        });
+        const entries = await github.listDirectory({ owner: parsed.owner, repo: parsed.repo, path, ref: parsed.ref });
         result = { entries };
         logPayload.ref = parsed.ref;
         logPayload.path = path;
@@ -197,7 +183,7 @@ async function handleCallTool(request: any, reply: any) {
       }
 
       default:
-        throw new Error(`Tool ${toolName} not implemented`);
+        throw new Error(`Tool ${String(toolName)} not implemented`);
     }
 
     logger.info(logPayload, "Tool executed");
@@ -207,22 +193,13 @@ async function handleCallTool(request: any, reply: any) {
       {
         jsonrpc: "2.0",
         id: body.id ?? null,
-        result: {
-          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-        },
+        result: { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] },
       },
       request
     );
   } catch (error: any) {
     logger.error(
-      {
-        requestId,
-        tool: toolName,
-        repo: repoContext,
-        owner: parsed?.owner,
-        repo_name: parsed?.repo,
-        error: error?.message,
-      },
+      { requestId, tool: toolName, repo: repoContext, owner: parsed?.owner, repo_name: parsed?.repo, error: error?.message },
       "Tool error"
     );
 
@@ -239,6 +216,7 @@ async function handleCallTool(request: any, reply: any) {
 }
 
 async function main() {
+  // IMPORTANT: use Fastify’s built-in logger to avoid logger-type mismatch issues
   const fastify = Fastify({ logger: true });
   await fastify.register(cors, { origin: false });
 
@@ -252,30 +230,21 @@ async function main() {
     if (!body?.method) {
       respond(
         reply,
-        {
-          jsonrpc: "2.0",
-          id: body?.id ?? null,
-          error: { code: -32600, message: "Invalid request" },
-        },
+        { jsonrpc: "2.0", id: body?.id ?? null, error: { code: -32600, message: "Invalid request" } },
         request
       );
       return;
     }
 
-    if (body.method === "tools/list" || body.method === "list_tools") {
-      return handleListTools(request, reply);
-    }
-
-    if (body.method === "tools/call" || body.method === "call_tool") {
-      return handleCallTool(request, reply);
-    }
+    if (body.method === "tools/list" || body.method === "list_tools") return handleListTools(request, reply);
+    if (body.method === "tools/call" || body.method === "call_tool") return handleCallTool(request, reply);
 
     respond(
       reply,
       {
         jsonrpc: "2.0",
         id: body.id ?? null,
-        error: { code: -32601, message: `Method ${String(body.method)},
+        error: { code: -32601, message: `Method ${String(body.method)} not supported` },
       },
       request
     );
