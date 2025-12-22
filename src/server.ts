@@ -85,15 +85,16 @@ async function handleCallTool(request: any, reply: any) {
       },
       "Validation failed"
     );
-    respond(
-      reply,
-      {
-        jsonrpc: "2.0",
-        id: body.id ?? null,
-        error: { code: -32602, message: `Invalid parameters: ${error.message}` },
-      },
-      request
-    );
+  respond(
+  reply,
+  {
+    jsonrpc: "2.0",
+    id: body.id ?? null,
+    error: { code: -32601, message: `Method ${String(body.method)} not supported` },
+  },
+  request
+);
+
     return;
   }
 
