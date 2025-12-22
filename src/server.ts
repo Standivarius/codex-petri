@@ -274,7 +274,7 @@ async function main() {
       {
         jsonrpc: "2.0",
         id: body.id ?? null,
-        error: { code: -32601, message: `Method ${body.method} not supported` },
+        error: { code: -32601, message: `Method ${String(body.method)},
       },
       request
     );
