@@ -238,7 +238,7 @@ async function handleCallTool(request: any, reply: any) {
 }
 
 async function main() {
-  const fastify = Fastify({ logger });
+  const fastify = Fastify({ logger: true });
   await fastify.register(cors, { origin: false });
 
   fastify.addHook("onRequest", apiKeyHook(config));
