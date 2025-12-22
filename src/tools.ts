@@ -72,26 +72,26 @@ export const toolDefinitions: ToolDefinition[] = [
   {
     name: "github_read_file",
     description: "Read a UTF-8 file from a GitHub repository at a specific ref or branch.",
-    inputSchema: zodToJsonSchema(githubReadFileSchema, { name: "github_read_file" }),
+    inputSchema: zodToJsonSchema(githubReadFileSchema as any, { name: "github_read_file" })as any,
   },
   {
     name: "github_list_dir",
     description: "List files and directories at a path in a GitHub repository.",
-    inputSchema: zodToJsonSchema(githubListDirSchema, { name: "github_list_dir" }),
+    inputSchema: zodToJsonSchema(githubListDirSchema as any, { name: "github_list_dir" })as any,
   },
   {
     name: "github_commit_files",
     description: "Commit multiple files atomically to a new branch created from base_branch.",
-    inputSchema: zodToJsonSchema(githubCommitFilesSchema, { name: "github_commit_files" }),
+    inputSchema: zodToJsonSchema(githubCommitFilesSchema as any, { name: "github_commit_files" }),
   },
   {
     name: "github_create_pr",
     description: "Create a pull request between a base branch and a head branch.",
-    inputSchema: zodToJsonSchema(githubCreatePrSchema, { name: "github_create_pr" }),
+    inputSchema: zodToJsonSchema(githubCreatePrSchema as any, { name: "github_create_pr" }) as any,
   },
   {
     name: "github_get_repo_info",
     description: "Fetch repository metadata including default branch and visibility.",
-    inputSchema: zodToJsonSchema(githubGetRepoInfoSchema, { name: "github_get_repo_info" }),
+    inputSchema: zodToJsonSchema(githubGetRepoInfoSchema as any, { name: "github_get_repo_info" }) as any,
   },
 ];
