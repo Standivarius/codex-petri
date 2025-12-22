@@ -109,7 +109,7 @@ export class GitHubMcpClient {
       data.forEach((item) => {
         entries.push({
           path: item.path,
-          type: item.type === "dir" ? "dir" : "file",
+          type: (item as any).type === "dir" ? "dir" : "file",
           size_bytes: item.size,
           sha: item.sha,
         });
