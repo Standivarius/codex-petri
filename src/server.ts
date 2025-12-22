@@ -13,6 +13,7 @@ import {
 import { toolDefinitions, toolSchemas } from "./tools.js";
 
 const config = loadConfig();
+console.log("MCP key loaded:", (config.apiKey || "").slice(0, 6));
 const logger = pino({ level: process.env.LOG_LEVEL ?? "info" });
 const github = new GitHubMcpClient(config);
 
