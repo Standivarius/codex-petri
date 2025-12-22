@@ -4,6 +4,7 @@ COPY package.json tsconfig.json ./
 RUN npm install -g pnpm@10.13.1 || true
 RUN pnpm install
 COPY src ./src
+ENV NODE_OPTIONS="--max-old-space-size=4096"
 RUN pnpm build
 
 FROM node:20-alpine
